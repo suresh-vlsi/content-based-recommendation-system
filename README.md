@@ -1,106 +1,214 @@
-# Assignment 20 – Building & Deploying a Recommendation System
+# Content-Based Recommendation System
 
-## Project
-A content-based movie and TV recommendation application using Pandas, Scikit-learn,
-TF-IDF, cosine similarity and Streamlit.
+A content-based movie and TV show recommendation application built with **Python, Pandas, Scikit-learn, TF-IDF, cosine similarity, and Streamlit**.
 
-## Dataset requirement — important
-Recommended Kaggle dataset: **Netflix Movies and TV Shows** by Shivam Bansal:
-https://www.kaggle.com/datasets/shivamb/netflix-shows
+The application recommends Netflix titles with similar genre and description text. It is an end-to-end project covering dataset inspection, text preprocessing, feature extraction, similarity computation, a simple user interface, GitHub version control, and Render deployment.
 
-Expected CSV file: `netflix_titles.csv`
-Required columns: `title`, `description`; the app also uses `listed_in` when present.
+## Live Project
 
-Place the downloaded Kaggle CSV here:
-`data/netflix_titles.csv`
+- **Live application:** https://content-based-recommendation-system-71i7.onrender.com
+- **GitHub repository:** https://github.com/suresh-vlsi/content-based-recommendation-system
+- **Dataset source:** [Netflix Movies and TV Shows – Kaggle](https://www.kaggle.com/datasets/shivamb/netflix-shows)
 
-A small `data/demo_movies.csv` is included only so you can test the code and Streamlit
-interface immediately. It is a hand-built demonstration catalog, NOT the Kaggle dataset.
-For the final assignment submission and dataset attribution, download the Kaggle CSV
-and place it in `data/netflix_titles.csv`. The application automatically prefers
-`netflix_titles.csv` when it exists.
+> The deployed service uses Render's Free instance. Free instances can spin down after inactivity, so the first request after a period of inactivity may take longer to load.
 
-The commonly distributed Kaggle snapshot contains Netflix movies and TV shows and
-has columns such as show_id, type, title, director, cast, country, release_year,
-listed_in and description. It is a historical catalog snapshot, not a live catalog.
+## Features
 
-## Project structure
+- Loads the Netflix Movies and TV Shows dataset.
+- Combines genre information and title descriptions for content analysis.
+- Handles missing text values.
+- Converts text to lowercase and removes punctuation, special characters, and common stopwords.
+- Creates TF-IDF features using unigrams and bigrams.
+- Computes cosine similarity between titles.
+- Recommends the top-N most similar titles for a selected movie or TV show.
+- Displays recommendation titles, genres, descriptions, and similarity scores in a Streamlit interface.
 
-- `task1.py` — load and understand dataset
-- `task2.py` — clean text and save clean_text
-- `task3.py` — TF-IDF vectorization
-- `task4.py` — cosine similarity matrix
-- `task5.py` — recommendation function and three sample tests
-- `app.py` — Streamlit user interface
-- `requirements.txt` — dependencies
-- `render.yaml` — Render deployment configuration
-- `data/` — demo CSV and location for Kaggle CSV
-- `outputs/` — generated CSV and matrix outputs
+## Dataset
 
-## Run locally in Ubuntu WSL
+This project uses the **Netflix Movies and TV Shows** dataset by Shivam Bansal on Kaggle.
+
+The dataset used for the project contains **8,807 rows and 12 columns**. Relevant fields include:
+
+| Column | Purpose |
+|---|---|
+| `show_id` | Dataset identifier |
+| `type` | Movie or TV Show |
+| `title` | Item title |
+| `listed_in` | Genre/category information |
+| `description` | Text description used for recommendations |
+
+Other dataset columns include director, cast, country, date added, release year, rating, and duration.
+
+The dataset is a historical catalog snapshot and should not be interpreted as a live list of titles currently available on Netflix.
+
+The repository includes:
+- `data/netflix_titles.csv` — Kaggle dataset used by the application.
+- `data/demo_movies.csv` — small demonstration dataset for quick local testing.
+
+The application automatically prefers `netflix_titles.csv` when it is present. Otherwise, it uses `demo_movies.csv`.
+
+## How the Recommendation System Works
+
+1. **Load data:** Read the CSV file with Pandas.
+2. **Select text features:** Use `listed_in` and `description`.
+3. **Preprocess text:** Fill missing text with empty strings, convert to lowercase, remove punctuation and special characters, and remove common stopwords.
+4. **Combine text:** Join genre information and description into one text field.
+5. **TF-IDF vectorization:** Convert the cleaned text into numerical feature vectors. The project uses up to 5,000 features and an n-gram range of `(1, 2)`.
+6. **Cosine similarity:** Compare the direction of TF-IDF vectors to estimate textual similarity between titles.
+7. **Recommend titles:** Exclude the selected title, sort the remaining titles by similarity score, and display the top-N results.
+
+This is a **content-based recommendation system**. It uses item metadata and descriptions; it does not use user ratings, user histories, or collaborative filtering.
+
+### Understanding similarity scores
+
+Cosine similarity indicates how similar two TF-IDF vectors are. A higher score means the titles have more similar weighted text features. It is not a measure of recommendation accuracy, audience preference, or model prediction confidence.
+
+## Project Structure
+
+```text
+content-based-recommendation-system/
+├── app.py
+├── project_utils.py
+├── task1.py
+├── task2.py
+├── task3.py
+├── task4.py
+├── task5.py
+├── requirements.txt
+├── render.yaml
+├── README.md
+├── .gitignore
+├── data/
+│   ├── netflix_titles.csv
+│   └── demo_movies.csv
+└── outputs/
+    └── (generated task outputs; excluded from Git)
+```
+
+## Assignment Tasks
+
+| Script | Description |
+|---|---|
+| `task1.py` | Load and understand the dataset |
+| `task2.py` | Preprocess text and create the `clean_text` column |
+| `task3.py` | Apply TF-IDF vectorization |
+| `task4.py` | Compute and save the cosine similarity matrix |
+| `task5.py` | Build and test the recommendation function with at least three titles |
+| `app.py` | Run the Streamlit recommendation interface |
+
+## Run Locally
+
+### 1. Clone the repository
 
 ```bash
-cd /mnt/c/Users/Lenovo/GenAI-Task20-Content-Based-Recommender
+git clone https://github.com/suresh-vlsi/content-based-recommendation-system.git
+cd content-based-recommendation-system
+```
+
+### 2. Create and activate a virtual environment
+
+**Ubuntu / WSL:**
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+**Windows PowerShell:**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Run the assignment tasks:
+### 4. Run the assignment tasks
+
+**Ubuntu / WSL:**
 
 ```bash
 for i in {1..5}; do
     echo "========== TASK $i =========="
-    python3 task$i.py
+    python task$i.py
 done
 ```
 
-Run the Streamlit application:
+**Windows PowerShell:**
+
+```powershell
+1..5 | ForEach-Object {
+    Write-Host "========== TASK $_ =========="
+    python "task$_.py"
+}
+```
+
+The scripts generate task outputs under the `outputs/` directory.
+
+### 5. Start the Streamlit application
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL printed in the terminal (normally http://localhost:8501).
+Open the local address printed by Streamlit, usually:
 
-## GitHub setup
+http://localhost:8501
 
-```bash
-git init
-git add .
-git commit -m "Build content-based recommendation system"
-git branch -M main
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/content-based-recommendation-system.git
-git push -u origin main
-```
+Choose a movie or TV show, select the number of recommendations, and click **Generate recommendations**.
 
-Create an empty public repository on GitHub first, then replace `YOUR_GITHUB_USERNAME`
-with your GitHub username. Do not commit virtual environments or secret credentials.
+## Deployment on Render
 
-## Render deployment
+The application is deployed as a Render Web Service connected to this GitHub repository.
 
-1. Push the project to GitHub.
-2. Sign in to https://render.com/ and connect GitHub.
-3. Create a new **Web Service** and select the repository.
-4. Runtime: Python.
-5. Build command: `pip install -r requirements.txt`
-6. Start command:
-   `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`
-7. Deploy and open the generated Render URL.
-8. Test multiple titles and confirm recommendations appear.
+| Render setting | Value |
+|---|---|
+| Runtime | Python 3 |
+| Branch | `main` |
+| Root directory | Blank (repository root) |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `streamlit run app.py --server.port $PORT --server.address 0.0.0.0` |
+| Instance | Free |
 
-The included `render.yaml` can also be used as a deployment blueprint.
+Render requires a web service to listen on `0.0.0.0` and use the port provided through the `PORT` environment variable. See the [Render Web Services documentation](https://render.com/docs/web-services).
 
-## Method
+### Deployment workflow
 
-1. Load title, genre and description fields.
-2. Fill missing text with empty strings.
-3. Lowercase text, remove punctuation/special characters and common stopwords.
-4. Combine genre and description into a single text feature.
-5. Convert text to TF-IDF vectors with unigrams and bigrams.
-6. Calculate pairwise cosine similarity.
-7. Exclude the selected item and return the top-N most similar items.
+1. Push project changes to the `main` branch on GitHub.
+2. Render detects the connected repository update and starts a deployment.
+3. Render installs the packages listed in `requirements.txt`.
+4. Render starts the Streamlit application using the configured start command.
+5. Open the public application URL and test recommendations.
 
-Cosine similarity compares vector direction and is suitable for sparse TF-IDF vectors.
-This project is content-based; it does not implement collaborative filtering.
+## Technologies Used
+
+- **Python** — application and task scripts
+- **Pandas** — dataset loading and preprocessing
+- **Scikit-learn** — TF-IDF vectorization and cosine similarity
+- **Streamlit** — interactive web interface
+- **Git and GitHub** — version control and source hosting
+- **Render** — application deployment
+
+## Limitations
+
+- Recommendations depend on the quality and coverage of genre and description text.
+- Similarity scores measure text similarity, not whether a user will like a recommended title.
+- The system does not use user-specific preferences, ratings, or collaborative filtering.
+- Similar titles can share words without having identical themes or meanings.
+- The dataset is a historical snapshot and may not reflect current Netflix availability.
+- The free Render instance may take time to respond after inactivity.
+
+## Author
+
+**Suresh Kumar**
+
+- GitHub: [@suresh-vlsi](https://github.com/suresh-vlsi)
+
+---
+
+*Project completed as Assignment 20: Building & Deploying a Recommendation System.*
